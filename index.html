@@ -1,0 +1,658 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>本地端飲食紀錄 + 減脂輔助系統</title>
+  <style>
+    :root {
+      --bg: #f5f4ef;
+      --panel: #ffffff;
+      --text: #1f2a2e;
+      --muted: #6b7a7f;
+      --green: #1a9c5e;
+      --red: #d23b3b;
+      --orange: #e07a2f;
+      --accent: #1f6e8c;
+      --shadow: 0 10px 30px rgba(0,0,0,0.08);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+      background: radial-gradient(circle at top, #fbf9f1 0%, #f0efe9 60%, #e8e7df 100%);
+      color: var(--text);
+    }
+    header {
+      padding: 20px 28px 8px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 1.05fr) minmax(320px, 1.4fr) minmax(260px, 1.1fr);
+      gap: 18px;
+      padding: 18px 22px 28px;
+    }
+    .panel {
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 420px;
+    }
+    .panel h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    input, select, button, textarea {
+      font-family: inherit;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    input, select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d6d9dc;
+      background: #fdfdfc;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #e9ecef;
+      color: #2b3a3f;
+      font-weight: 600;
+    }
+    button.danger {
+      background: var(--red);
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .date-group {
+      padding: 8px 0 0;
+    }
+    .date-group h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--accent);
+      border-left: 4px solid var(--accent);
+      padding-left: 8px;
+    }
+    .record {
+      border: 1px solid #e2e4e6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr 0.8fr 0.8fr auto;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      background: #fafafa;
+    }
+    .record button {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .record .time {
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge.green { background: #e6f7ee; color: var(--green); }
+    .badge.red { background: #fdeaea; color: var(--red); }
+    .badge.orange { background: #fff3e6; color: var(--orange); }
+    .stats {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: 1fr 1fr;
+    }
+    .stat-card {
+      padding: 10px 12px;
+      background: #f7f7f5;
+      border-radius: 12px;
+    }
+    .stat-card h4 {
+      margin: 0 0 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .stat-card p {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .advice {
+      background: #fff7ed;
+      border-left: 4px solid var(--orange);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #7a4b20;
+    }
+    .warning {
+      background: #fdeaea;
+      border-left: 4px solid var(--red);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #8d2b2b;
+    }
+    .achievement {
+      background: #e6f7ee;
+      border-left: 4px solid var(--green);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #1a6a3d;
+    }
+    .chart-box {
+      background: #f9f8f2;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 24px 0;
+    }
+    @media (max-width: 1080px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .record {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>本地端飲食紀錄 + 減脂輔助系統</h1>
+    <p>簡單記錄、即時提醒、行為修正。資料存於本機 localStorage。</p>
+  </header>
+
+  <main class="layout">
+    <section class="panel" id="inputPanel">
+      <h2>飲食紀錄輸入</h2>
+      <div class="field">
+        <label for="foodName">食物名稱</label>
+        <input id="foodName" type="text" placeholder="例如：雞排" />
+      </div>
+      <div class="field">
+        <label for="foodType">食物類型</label>
+        <select id="foodType">
+          <option value="主食">主食</option>
+          <option value="飲料">飲料</option>
+          <option value="零食">零食</option>
+          <option value="宵夜">宵夜</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="foodPortion">份量</label>
+        <select id="foodPortion">
+          <option value="少">少</option>
+          <option value="中">中</option>
+          <option value="多">多</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="foodTime">時間</label>
+        <input id="foodTime" type="datetime-local" />
+      </div>
+      <button id="addRecord">新增紀錄</button>
+      <div class="btn-row">
+        <button class="secondary" id="clearToday">一鍵清空當日紀錄</button>
+        <button class="secondary" id="exportJson">匯出 JSON 備份</button>
+      </div>
+      <p class="muted">提示：10 分鐘內新增 3 筆以上會觸發防暴食提醒。</p>
+    </section>
+
+    <section class="panel" id="listPanel">
+      <h2>紀錄列表</h2>
+      <div class="list" id="recordList"></div>
+    </section>
+
+    <section class="panel" id="analysisPanel">
+      <h2>智能分析區</h2>
+      <div class="stats">
+        <div class="stat-card">
+          <h4>今日總熱量</h4>
+          <p id="todayCalories">0</p>
+        </div>
+        <div class="stat-card">
+          <h4>今日進食次數</h4>
+          <p id="todayCount">0</p>
+        </div>
+        <div class="stat-card">
+          <h4>最晚進食時間</h4>
+          <p id="lastMeal">--</p>
+        </div>
+        <div class="stat-card">
+          <h4>是否有宵夜</h4>
+          <p id="nightSnack">否</p>
+        </div>
+      </div>
+
+      <div id="warningBox"></div>
+      <div id="adviceBox"></div>
+      <div id="achievementBox"></div>
+
+      <div class="chart-box">
+        <canvas id="calorieTrend" height="180"></canvas>
+      </div>
+      <div class="chart-box">
+        <canvas id="typeRatio" height="180"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const STORAGE_KEY = "diet_records_v1";
+    const calorieTable = {
+      "主食": { "少": 300, "中": 500, "多": 700 },
+      "飲料": { "少": 100, "中": 200, "多": 300 },
+      "零食": { "少": 150, "中": 300, "多": 500 },
+      "宵夜": { "少": 300, "中": 500, "多": 800 }
+    };
+
+    const elements = {
+      foodName: document.getElementById("foodName"),
+      foodType: document.getElementById("foodType"),
+      foodPortion: document.getElementById("foodPortion"),
+      foodTime: document.getElementById("foodTime"),
+      addRecord: document.getElementById("addRecord"),
+      recordList: document.getElementById("recordList"),
+      todayCalories: document.getElementById("todayCalories"),
+      todayCount: document.getElementById("todayCount"),
+      lastMeal: document.getElementById("lastMeal"),
+      nightSnack: document.getElementById("nightSnack"),
+      warningBox: document.getElementById("warningBox"),
+      adviceBox: document.getElementById("adviceBox"),
+      achievementBox: document.getElementById("achievementBox"),
+      clearToday: document.getElementById("clearToday"),
+      exportJson: document.getElementById("exportJson")
+    };
+
+    let records = loadRecords();
+    let trendChart = null;
+    let ratioChart = null;
+
+    function toDatetimeLocal(date) {
+      const pad = (n) => String(n).padStart(2, "0");
+      const yyyy = date.getFullYear();
+      const mm = pad(date.getMonth() + 1);
+      const dd = pad(date.getDate());
+      const hh = pad(date.getHours());
+      const mi = pad(date.getMinutes());
+      return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+    }
+
+    function loadRecords() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function todayKey() {
+      const now = new Date();
+      return now.toISOString().slice(0, 10);
+    }
+
+    function formatDateLabel(dateStr) {
+      const [y, m, d] = dateStr.split("-");
+      return `${y}/${m}/${d}`;
+    }
+
+    function formatTime(dateStr) {
+      const date = new Date(dateStr);
+      const hh = String(date.getHours()).padStart(2, "0");
+      const mm = String(date.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function calcCalories(type, portion) {
+      return calorieTable[type][portion] || 0;
+    }
+
+    function addRecord() {
+      const name = elements.foodName.value.trim();
+      const type = elements.foodType.value;
+      const portion = elements.foodPortion.value;
+      const timeValue = elements.foodTime.value;
+
+      if (!name) {
+        alert("請輸入食物名稱");
+        return;
+      }
+      if (!timeValue) {
+        alert("請選擇時間");
+        return;
+      }
+
+      const calories = calcCalories(type, portion);
+      records.push({
+        id: crypto.randomUUID(),
+        name,
+        type,
+        portion,
+        time: new Date(timeValue).toISOString(),
+        calories
+      });
+
+      elements.foodName.value = "";
+      elements.foodTime.value = toDatetimeLocal(new Date());
+
+      saveRecords();
+      renderAll();
+    }
+
+    function deleteRecord(id) {
+      records = records.filter((r) => r.id !== id);
+      saveRecords();
+      renderAll();
+    }
+
+    function renderList() {
+      elements.recordList.innerHTML = "";
+      if (records.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "目前沒有任何紀錄";
+        elements.recordList.appendChild(empty);
+        return;
+      }
+
+      const grouped = records
+        .slice()
+        .sort((a, b) => new Date(b.time) - new Date(a.time))
+        .reduce((acc, record) => {
+          const key = record.time.slice(0, 10);
+          if (!acc[key]) acc[key] = [];
+          acc[key].push(record);
+          return acc;
+        }, {});
+
+      Object.keys(grouped)
+        .sort((a, b) => (a < b ? 1 : -1))
+        .forEach((dateKey) => {
+          const group = document.createElement("div");
+          group.className = "date-group";
+          const heading = document.createElement("h3");
+          heading.textContent = formatDateLabel(dateKey);
+          group.appendChild(heading);
+          grouped[dateKey].forEach((record) => {
+            const row = document.createElement("div");
+            row.className = "record";
+            row.innerHTML = `
+              <div class="time">${formatTime(record.time)}</div>
+              <div>${record.name}</div>
+              <div>${record.type}</div>
+              <div>${record.calories} kcal</div>
+            `;
+            const btn = document.createElement("button");
+            btn.className = "danger";
+            btn.textContent = "刪除";
+            btn.addEventListener("click", () => deleteRecord(record.id));
+            row.appendChild(btn);
+            group.appendChild(row);
+          });
+          elements.recordList.appendChild(group);
+        });
+    }
+
+    function getTodayRecords() {
+      const key = todayKey();
+      return records.filter((r) => r.time.startsWith(key));
+    }
+
+    function isNightMeal(record) {
+      const date = new Date(record.time);
+      const hour = date.getHours();
+      return hour >= 21;
+    }
+
+    function renderAnalysis() {
+      const todayRecords = getTodayRecords();
+      const totalCalories = todayRecords.reduce((sum, r) => sum + r.calories, 0);
+      const mealCount = todayRecords.length;
+      const lastMealTime = todayRecords
+        .slice()
+        .sort((a, b) => new Date(b.time) - new Date(a.time))
+        .map((r) => formatTime(r.time))[0] || "--";
+      const hasNight = todayRecords.some(isNightMeal);
+
+      elements.todayCalories.textContent = `${totalCalories} kcal`;
+      elements.todayCount.textContent = mealCount;
+      elements.lastMeal.textContent = lastMealTime;
+      elements.nightSnack.textContent = hasNight ? "有" : "否";
+
+      renderWarnings(totalCalories, mealCount, hasNight);
+      renderAdvice(todayRecords, totalCalories, mealCount, hasNight);
+      renderAchievements(totalCalories, hasNight);
+    }
+
+    function renderWarnings(totalCalories, mealCount, hasNight) {
+      elements.warningBox.innerHTML = "";
+      const warnings = [];
+      if (totalCalories > 2000) {
+        warnings.push("熱量超標");
+      }
+      if (mealCount > 5) {
+        warnings.push("進食過於頻繁");
+      }
+      if (hasNight) {
+        warnings.push("宵夜警告：晚上9點後仍有進食");
+      }
+      const bingeMessage = detectBingeWarning();
+      if (bingeMessage) {
+        warnings.push(bingeMessage);
+      }
+      if (warnings.length === 0) return;
+
+      const box = document.createElement("div");
+      box.className = "warning";
+      box.innerHTML = `<strong>即時警告</strong><br>${warnings.join("<br>")}`;
+      elements.warningBox.appendChild(box);
+    }
+
+    function renderAdvice(todayRecords, totalCalories, mealCount, hasNight) {
+      elements.adviceBox.innerHTML = "";
+      const advice = [];
+      const drinkCount = todayRecords.filter((r) => r.type === "飲料").length;
+      const snackCount = todayRecords.filter((r) => r.type === "零食").length;
+      const nightCount = todayRecords.filter((r) => r.type === "宵夜").length;
+
+      if (drinkCount >= 2) {
+        advice.push("今天飲料偏多，建議改無糖或白開水。");
+      }
+      if (snackCount >= 2) {
+        advice.push("零食出現偏多，請嘗試準備水果或堅果替代。");
+      }
+      if (hasNight || nightCount > 0) {
+        advice.push("晚餐過晚或有宵夜，可能影響脂肪代謝。");
+      }
+      if (mealCount > 5) {
+        advice.push("進食次數過多，建議集中三餐，減少隨手吃。");
+      }
+      if (totalCalories > 2000) {
+        advice.push("今日熱量偏高，明日可增加蔬菜與蛋白質比例。");
+      }
+      if (advice.length === 0) {
+        advice.push("狀態穩定，保持規律飲食節奏。");
+      }
+
+      const box = document.createElement("div");
+      box.className = "advice";
+      box.innerHTML = `<strong>行為建議</strong><br>${advice.join("<br>")}`;
+      elements.adviceBox.appendChild(box);
+    }
+
+    function renderAchievements(totalCalories, hasNight) {
+      elements.achievementBox.innerHTML = "";
+      const achievements = [];
+      if (!hasNight) achievements.push("🎉 今日無宵夜");
+      if (totalCalories > 0 && totalCalories < 1800) achievements.push("👍 今日熱量低於 1800");
+      if (achievements.length === 0) return;
+
+      const box = document.createElement("div");
+      box.className = "achievement";
+      box.innerHTML = `<strong>成就</strong><br>${achievements.join("<br>")}`;
+      elements.achievementBox.appendChild(box);
+    }
+
+    function detectBingeWarning() {
+      const now = new Date();
+      const tenMinutesAgo = new Date(now.getTime() - 10 * 60 * 1000);
+      const recent = records.filter((r) => new Date(r.time) >= tenMinutesAgo);
+      if (recent.length >= 3) {
+        return "你現在可能是情緒性進食，請先喝水或休息10分鐘。";
+      }
+      return "";
+    }
+
+    function renderCharts() {
+      const groupedByDate = records.reduce((acc, r) => {
+        const key = r.time.slice(0, 10);
+        acc[key] = (acc[key] || 0) + r.calories;
+        return acc;
+      }, {});
+      const dates = Object.keys(groupedByDate).sort();
+      const calories = dates.map((d) => groupedByDate[d]);
+
+      const typeCount = records.reduce((acc, r) => {
+        acc[r.type] = (acc[r.type] || 0) + 1;
+        return acc;
+      }, {});
+      const typeLabels = Object.keys(typeCount);
+      const typeValues = typeLabels.map((t) => typeCount[t]);
+
+      if (trendChart) trendChart.destroy();
+      if (ratioChart) ratioChart.destroy();
+
+      const trendCtx = document.getElementById("calorieTrend").getContext("2d");
+      trendChart = new Chart(trendCtx, {
+        type: "line",
+        data: {
+          labels: dates.map(formatDateLabel),
+          datasets: [{
+            label: "每日熱量 (kcal)",
+            data: calories,
+            borderColor: "#1f6e8c",
+            backgroundColor: "rgba(31, 110, 140, 0.15)",
+            tension: 0.3,
+            fill: true
+          }]
+        },
+        options: {
+          plugins: { legend: { display: true } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      const ratioCtx = document.getElementById("typeRatio").getContext("2d");
+      ratioChart = new Chart(ratioCtx, {
+        type: "doughnut",
+        data: {
+          labels: typeLabels,
+          datasets: [{
+            data: typeValues,
+            backgroundColor: ["#1f6e8c", "#e07a2f", "#d23b3b", "#1a9c5e"]
+          }]
+        },
+        options: {
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+    }
+
+    function clearToday() {
+      const key = todayKey();
+      records = records.filter((r) => !r.time.startsWith(key));
+      saveRecords();
+      renderAll();
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `diet-records-${todayKey()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderList();
+      renderAnalysis();
+      renderCharts();
+    }
+
+    elements.addRecord.addEventListener("click", addRecord);
+    elements.clearToday.addEventListener("click", clearToday);
+    elements.exportJson.addEventListener("click", exportJson);
+
+    elements.foodTime.value = toDatetimeLocal(new Date());
+    renderAll();
+  </script>
+</body>
+</html>
